@@ -1,0 +1,6 @@
+# 元写真・元動画（EXIF/GPS入り）は絶対にコミットしない
+originals/*
+!originals/.gitkeep
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wedding Invitation</title>
+<!-- LINEでURLを貼ったときのプレビュー -->
+<meta property="og:title" content="結婚式のご案内">
+<meta property="og:description" content="ご出欠のご回答をお願いいたします">
+<!-- LINEプレビュー画像：公開URLの絶対パスで指定（JSでは反映されないのでここを直接編集） -->
+<meta property="og:image" content="https://yofayofa.github.io/maple-ribbon/images/ogp.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f2; --paper:#fffdf9; --ink:#3d3a36; --muted:#8a837a;
+    --accent:#b08d57; --line:#e7dfd2; --line-green:#06c755;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Shippori Mincho",serif;line-height:1.9;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:560px;margin:0 auto;padding:0 20px}
+  section{padding:64px 0;text-align:center;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .en{font-family:"Cormorant Garamond",serif;letter-spacing:.2em;color:var(--accent)}
+  h2.en{font-size:1.6rem;font-weight:400;margin-bottom:28px}
+  h2.en::after{content:"";display:block;width:40px;height:1px;background:var(--accent);margin:14px auto 0}
+
+  /* Hero */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;border-bottom:1px solid var(--line)}
+  .hero .label{font-size:.9rem;letter-spacing:.4em}
+  .hero .names{font-family:"Cormorant Garamond",serif;font-size:2.6rem;font-weight:400;line-height:1.3}
+  .hero .names span{display:block;font-style:italic;font-size:1.4rem;color:var(--accent)}
+  .hero .date{letter-spacing:.25em;color:var(--muted)}
+  .hero{position:relative;isolation:isolate;width:100vw;margin-left:calc(50% - 50vw);padding:0 20px;text-align:center}
+  .hero-bg{position:absolute;inset:0;z-index:-1;background:center/cover no-repeat;display:none}
+  .hero-bg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35)}
+  .hero.has-img .hero-bg{display:block}
+  .hero.has-img,.hero.has-img .date,.hero.has-img .scroll,.hero.has-img .label,.hero.has-img .names span{color:#fff}
+
+  /* Gallery */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;cursor:zoom-in;display:block}
+  .gallery img:first-child:nth-last-child(odd){grid-column:span 2;aspect-ratio:3/2}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:10;padding:16px;cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+
+  /* Movie */
+  .movie video,.movie iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:2px;background:#000;display:block}
+
+  .scroll{margin-top:40px;font-size:.75rem;color:var(--muted);letter-spacing:.3em;animation:float 2s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(6px)}}
+
+  .message p{margin-bottom:1.2em;font-size:.95rem}
+
+  /* Countdown */
+  .count{display:flex;justify-content:center;gap:18px;margin-top:8px}
+  .count div{min-width:64px}
+  .count b{display:block;font-family:"Cormorant Garamond",serif;font-size:2.2rem;font-weight:400}
+  .count small{font-size:.7rem;color:var(--muted);letter-spacing:.15em}
+
+  /* Info */
+  dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;text-align:left;max-width:400px;margin:0 auto}
+  dt{color:var(--accent);font-size:.85rem;white-space:nowrap}
+  dd{font-size:.95rem}
+  .btn{display:inline-block;margin-top:24px;padding:12px 28px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-size:.85rem;letter-spacing:.15em;border-radius:2px;background:transparent;cursor:pointer;font-family:inherit}
+  .btn:hover{background:var(--accent);color:#fff}
+
+  /* RSVP */
+  form{text-align:left;max-width:400px;margin:0 auto;display:grid;gap:20px}
+  label.f{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  input[type=text],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--paper);font:inherit;color:var(--ink);border-radius:2px}
+  textarea{min-height:80px;resize:vertical}
+  .choice{display:flex;gap:12px}
+  .choice label{flex:1;text-align:center;padding:12px;border:1px solid var(--line);background:var(--paper);cursor:pointer;border-radius:2px;transition:.2s}
+  .choice input{display:none}
+  .choice input:checked+span{color:var(--accent);font-weight:600}
+  .choice label:has(input:checked){border-color:var(--accent)}
+  .send{width:100%;padding:14px;border:none;background:var(--line-green);color:#fff;font:inherit;font-size:1rem;letter-spacing:.1em;border-radius:2px;cursor:pointer}
+  .send:disabled{opacity:.4;cursor:not-allowed}
+  .note{font-size:.75rem;color:var(--muted);text-align:center}
+  .deadline{font-size:.9rem;margin-bottom:28px}
+
+  footer{padding:48px 0 64px;text-align:center;color:var(--muted);font-size:.8rem}
+
+  .fade{opacity:0;transform:translateY(16px);transition:opacity 1s,transform 1s}
+  .fade.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <p class="label en">WEDDING INVITATION</p>
+    <h1 class="names" id="names"></h1>
+    <p class="date en" id="heroDate"></p>
+    <p class="scroll en">SCROLL</p>
+  </header>
+
+  <section class="message fade">
+    <h2 class="en">MESSAGE</h2>
+    <div id="message"></div>
+  </section>
+
+  <section class="fade" id="gallerySec">
+    <h2 class="en">PHOTOS</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="fade movie" id="movieSec">
+    <h2 class="en">MOVIE</h2>
+    <div id="movie"></div>
+  </section>
+
+  <section class="fade">
+    <h2 class="en">COUNTDOWN</h2>
+    <div class="count">
+      <div><b id="cd-d">-</b><small>DAYS</small></div>
+      <div><b id="cd-h">-</b><small>HOURS</small></div>
+      <div><b id="cd-m">-</b><small>MIN</small></div>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2 class="en">INFORMATION</h2>
+    <dl id="info"></dl>
+    <a class="btn" id="mapLink" target="_blank" rel="noopener">GOOGLE MAP</a>
+  </section>
+
+  <section class="fade">
+    <h2 class="en">R.S.V.P.</h2>
+    <p class="deadline" id="deadline"></p>
+    <form id="rsvp" onsubmit="return false">
+      <div>
+        <span class="f" style="display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px">ご出欠</span>
+        <div class="choice">
+          <label><input type="radio" name="att" value="ご出席"><span>ご出席</span></label>
+          <label><input type="radio" name="att" value="ご欠席"><span>ご欠席</span></label>
+        </div>
+      </div>
+      <div>
+        <label class="f" for="name">お名前</label>
+        <input type="text" id="name" placeholder="山田 太郎">
+      </div>
+      <div>
+        <label class="f" for="companions">ご同伴者（いらっしゃれば）</label>
+        <input type="text" id="companions" placeholder="例：妻・長男（5歳）">
+      </div>
+      <div>
+        <label class="f" for="allergy">食物アレルギー・苦手な食材</label>
+        <input type="text" id="allergy" placeholder="なければ空欄で結構です">
+      </div>
+      <div>
+        <label class="f" for="msg">メッセージ</label>
+        <textarea id="msg" placeholder="お二人へひとこと（任意）"></textarea>
+      </div>
+      <button class="send" id="sendBtn" disabled>LINEで回答を送る</button>
+      <p class="note">ボタンを押すとLINEが開き、回答内容が入力された状態になります。<br>送り先に新郎または新婦を選んで送信してください。<br>このページには何も保存されません。</p>
+    </form>
+  </section>
+
+  <footer class="en" id="footer"></footer>
+</div>
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script>
+/* ===== ここを書き換えるだけでOK ===== */
+const CONFIG = {
+  groom: "Kazuki",
+  bride: "Yukiko",
+  groomJa: "恒松　和輝",
+  brideJa: "今村　由紀子",
+  date: "2027-02-05T11:00:00+09:00",   // 挙式開始
+  dateText: "2027年2月5日（金）",
+  schedule: [
+    ["受付", "10:30〜"],
+    ["挙式", "11:00〜"],
+    ["会食", "12:00〜14:00"],
+  ],
+  venue: "アルタビスタガーデン",
+  address: "〒331-0046 埼玉県さいたま市西区宮前町１９９２−２",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("埼玉県さいたま市西区宮前町1992-2 アルタビスタガーデン"),
+  dress: "平服でお越しください",
+  deadline: "2026年12月31日（木）",
+  message: [
+    "謹啓 皆様にはお健やかに<br>お過ごしのこととお慶び申し上げます",
+    "このたび 私たちは<br>結婚式を挙げることとなりました",
+    "日頃お世話になっている皆様に<br>ささやかながら感謝の気持ちを<br>お伝えできればと存じます",
+    "ご多用中誠に恐縮ではございますが<br>ご出席いただけますと幸いです",
+    "謹白",
+  ],
+
+  // --- 写真・動画（不要なら空にすればセクションごと非表示） ---
+  heroImage: "",          // 表紙の背景。"" で無地
+  photos: [],                            // ギャラリー
+  video: {
+    src: "",                             // 例: "videos/movie.mp4"（リポジトリに置く場合）
+    poster: "",                          // 再生前のサムネ画像（任意）
+    youtubeId: "",                       // YouTube限定公開を使う場合はIDだけ入れる
+  },
+};
+/* =================================== */
+
+const $ = id => document.getElementById(id);
+$("names").innerHTML = `${CONFIG.groom}<span>&amp;</span>${CONFIG.bride}`;
+$("heroDate").textContent = CONFIG.date.slice(0,10).replaceAll("-",".");
+$("message").innerHTML = CONFIG.message.map(p=>`<p>${p}</p>`).join("")
+  + `<p style="margin-top:2em">${CONFIG.groomJa}<br>${CONFIG.brideJa}</p>`;
+$("info").innerHTML =
+  `<dt>日時</dt><dd>${CONFIG.dateText}</dd>` +
+  CONFIG.schedule.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("") +
+  `<dt>会場</dt><dd>${CONFIG.venue}</dd>` +
+  `<dt>住所</dt><dd>${CONFIG.address}</dd>` +
+  `<dt>服装</dt><dd>${CONFIG.dress}</dd>`;
+$("mapLink").href = CONFIG.mapUrl;
+$("deadline").textContent = `誠に恐れ入りますが ${CONFIG.deadline}までに ご回答をお願いいたします`;
+$("footer").textContent = `${CONFIG.groom} & ${CONFIG.bride}`;
+
+// hero image
+if (CONFIG.heroImage) {
+  $("heroBg").style.backgroundImage = `url("${CONFIG.heroImage}")`;
+  document.querySelector(".hero").classList.add("has-img");
+}
+
+// gallery + lightbox
+if (CONFIG.photos.length) {
+  $("gallery").innerHTML = CONFIG.photos
+    .map(src => `<img src="${src}" alt="" loading="lazy" decoding="async">`).join("");
+  const lb = $("lightbox"), lbImg = lb.querySelector("img");
+  $("gallery").addEventListener("click", e => {
+    if (e.target.tagName === "IMG") { lbImg.src = e.target.src; lb.classList.add("open"); }
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+} else {
+  $("gallerySec").style.display = "none";
+}
+
+// movie
+const v = CONFIG.video;
+if (v.youtubeId) {
+  $("movie").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+} else if (v.src) {
+  $("movie").innerHTML = `<video src="${v.src}" ${v.poster ? `poster="${v.poster}"` : ""} controls playsinline preload="metadata"></video>`;
+} else {
+  $("movieSec").style.display = "none";
+}
+
+// countdown
+const target = new Date(CONFIG.date);
+function tick(){
+  let s = Math.max(0, (target - new Date())/1000);
+  $("cd-d").textContent = Math.floor(s/86400);
+  $("cd-h").textContent = Math.floor(s%86400/3600);
+  $("cd-m").textContent = Math.floor(s%3600/60);
+}
+tick(); setInterval(tick, 30000);
+
+// RSVP → LINE share
+const form = $("rsvp");
+function valid(){
+  return form.querySelector("input[name=att]:checked") && $("name").value.trim();
+}
+form.addEventListener("input", ()=> $("sendBtn").disabled = !valid());
+$("sendBtn").addEventListener("click", ()=>{
+  if(!valid()) return;
+  const att = form.querySelector("input[name=att]:checked").value;
+  const lines = [
+    "【結婚式 出欠回答】",
+    `ご出欠：${att}`,
+    `お名前：${$("name").value.trim()}`,
+    $("companions").value.trim() && `ご同伴者：${$("companions").value.trim()}`,
+    att==="ご出席" && `アレルギー等：${$("allergy").value.trim() || "なし"}`,
+    $("msg").value.trim() && `メッセージ：${$("msg").value.trim()}`,
+  ].filter(Boolean).join("\n");
+  location.href = "https://line.me/R/share?text=" + encodeURIComponent(lines);
+});
+
+// fade-in
+const io = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.15});
+document.querySelectorAll(".fade").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
