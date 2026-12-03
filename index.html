@@ -173,6 +173,18 @@
   .send{width:100%;padding:15px;border:none;background:var(--line-green);color:#fff;font:inherit;font-size:1rem;letter-spacing:.1em;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(6,199,85,.25)}
   .send:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   .note{font-size:.75rem;color:var(--muted);text-align:center}
+  [hidden]{display:none!important}
+  .req{display:inline-block;font-size:.62rem;line-height:1.6;color:#fff;background:var(--rose);border-radius:999px;padding:0 8px;margin-left:8px;vertical-align:1px;letter-spacing:.05em}
+  .attend-only{display:grid;gap:20px}
+  .hint{font-size:.75rem;color:var(--muted);margin:-2px 0 12px;line-height:1.7}
+  .comp{position:relative;display:grid;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;margin:0 0 14px;background:#fffdf9}
+  .comp legend{font-size:.8rem;color:var(--maple);padding:0 6px;letter-spacing:.1em}
+  .comp .f{margin-bottom:4px}
+  .remove{position:absolute;top:8px;right:12px;border:none;background:none;color:var(--muted);font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer;padding:4px}
+  .choice.small label{padding:8px}
+  .add{width:100%;padding:12px;border:1px dashed var(--gold);background:transparent;border-radius:999px;color:var(--night);font:inherit;font-size:.9rem;letter-spacing:.05em;cursor:pointer}
+  .add:hover{background:#fff7e6}
+  .need{font-size:.75rem;color:var(--rose);text-align:center;margin-top:-8px}
   .deadline{font-size:.9rem;margin-bottom:28px}
 
   footer{text-align:center;padding:36px 0 60px;color:var(--muted)}
@@ -246,24 +258,54 @@
         </div>
       </div>
       <div>
-        <label class="f" for="name">お名前</label>
-        <input type="text" id="name" placeholder="山田 太郎">
+        <label class="f" for="name">お名前<span class="req">必須</span></label>
+        <input type="text" id="name" placeholder="山田 太郎" autocomplete="name">
       </div>
-      <div>
-        <label class="f" for="companions">ご同伴者（いらっしゃれば）</label>
-        <input type="text" id="companions" placeholder="例：妻・長男（5歳）">
-      </div>
-      <div>
-        <label class="f" for="allergy">食物アレルギー・苦手な食材</label>
-        <input type="text" id="allergy" placeholder="なければ空欄で結構です">
+      <div class="attend-only" id="attendOnly">
+        <div>
+          <label class="f" for="allergy">食物アレルギー・苦手な食材</label>
+          <input type="text" id="allergy" placeholder="なければ空欄で結構です">
+        </div>
+        <div>
+          <span class="f">ご同伴者</span>
+          <p class="hint">ご一緒にご出席される方がいらっしゃれば<br>お一人ずつ追加してください</p>
+          <div id="companions"></div>
+          <button type="button" class="add" id="addCompanion">＋ ご同伴者を追加</button>
+        </div>
       </div>
       <div>
         <label class="f" for="msg">メッセージ</label>
         <textarea id="msg" placeholder="お二人へひとこと（任意）"></textarea>
       </div>
       <button class="send" id="sendBtn" disabled>LINEで回答を送る</button>
+      <p class="need" id="need" hidden></p>
       <p class="note">ボタンを押すとLINEが開き、回答内容が入力された状態になります。<br>送り先に新郎または新婦を選んで送信してください。<br>このページには何も保存されません。</p>
     </form>
+    <template id="companionTpl">
+      <fieldset class="comp">
+        <legend>ご同伴者 <span class="no"></span></legend>
+        <button type="button" class="remove">削除</button>
+        <div>
+          <label class="f" data-for="name">お名前<span class="req">必須</span></label>
+          <input type="text" class="c-name" placeholder="山田 花子">
+        </div>
+        <div>
+          <span class="f">区分</span>
+          <div class="choice small">
+            <label><input type="radio" class="c-kind" value="大人" checked><span>大人</span></label>
+            <label><input type="radio" class="c-kind" value="お子様"><span>お子様</span></label>
+          </div>
+        </div>
+        <div class="c-age-wrap" hidden>
+          <label class="f" data-for="age">年齢</label>
+          <input type="text" class="c-age" placeholder="例：5歳">
+        </div>
+        <div>
+          <label class="f" data-for="allergy">食物アレルギー・苦手な食材</label>
+          <input type="text" class="c-allergy" placeholder="なければ空欄で結構です">
+        </div>
+      </fieldset>
+    </template>
   </section>
 </main>
 
@@ -370,22 +412,85 @@ tick(); setInterval(tick, 30000);
 
 // RSVP → LINE share
 const form = $("rsvp");
-function valid(){
-  return form.querySelector("input[name=att]:checked") && $("name").value.trim();
+const MAX_COMPANIONS = 6;
+let compSeq = 0;
+const attValue = () => form.querySelector("input[name=att]:checked")?.value;
+const companionEls = () => [...$("companions").querySelectorAll(".comp")];
+
+/* ご同伴者の入力欄を1人分追加する */
+function addCompanion(){
+  const n = ++compSeq;
+  const el = $("companionTpl").content.firstElementChild.cloneNode(true);
+  el.querySelectorAll("[data-for]").forEach(l => {
+    const id = `c${n}-${l.dataset.for}`;
+    l.htmlFor = id;
+    l.nextElementSibling.id = id;
+  });
+  el.querySelectorAll(".c-kind").forEach(r => r.name = `c${n}-kind`);
+  el.addEventListener("change", () => {
+    el.querySelector(".c-age-wrap").hidden = el.querySelector(".c-kind:checked").value !== "お子様";
+  });
+  el.querySelector(".remove").addEventListener("click", () => { el.remove(); refresh(); });
+  $("companions").append(el);
+  refresh();
+  el.querySelector(".c-name").focus();
 }
-form.addEventListener("input", ()=> $("sendBtn").disabled = !valid());
+
+function readCompanions(){
+  return companionEls().map(el => ({
+    name: el.querySelector(".c-name").value.trim(),
+    kind: el.querySelector(".c-kind:checked").value,
+    age: el.querySelector(".c-age").value.trim(),
+    allergy: el.querySelector(".c-allergy").value.trim(),
+  }));
+}
+
+/* 送信できない理由（送信できるときは空文字） */
+function missing(){
+  const att = attValue();
+  if (!att) return "ご出欠を選んでください";
+  if (!$("name").value.trim()) return "お名前を入力してください";
+  if (att === "ご出席" && readCompanions().some(c => !c.name)) return "ご同伴者のお名前を入力してください";
+  return "";
+}
+
+function refresh(){
+  const att = attValue();
+  $("attendOnly").hidden = att === "ご欠席";
+  companionEls().forEach((el, i) => el.querySelector(".no").textContent = i + 1);
+  $("addCompanion").hidden = companionEls().length >= MAX_COMPANIONS;
+  const why = missing();
+  $("sendBtn").disabled = !!why;
+  /* 出欠と名前が入るまでは理由を出さない（最初から赤字が出るのを避ける） */
+  $("need").hidden = !why || !att || !$("name").value.trim();
+  $("need").textContent = why;
+}
+
+$("addCompanion").addEventListener("click", addCompanion);
+form.addEventListener("input", refresh);
+form.addEventListener("change", refresh);
+
 $("sendBtn").addEventListener("click", ()=>{
-  if(!valid()) return;
-  const att = form.querySelector("input[name=att]:checked").value;
+  if (missing()) return;
+  const att = attValue();
   const lines = [
     "【結婚式 出欠回答】",
     `ご出欠：${att}`,
     `お名前：${$("name").value.trim()}`,
-    $("companions").value.trim() && `ご同伴者：${$("companions").value.trim()}`,
-    att==="ご出席" && `アレルギー等：${$("allergy").value.trim() || "なし"}`,
-    $("msg").value.trim() && `メッセージ：${$("msg").value.trim()}`,
-  ].filter(Boolean).join("\n");
-  location.href = "https://line.me/R/share?text=" + encodeURIComponent(lines);
+  ];
+  if (att === "ご出席") {
+    const comps = readCompanions();
+    lines.push(`アレルギー等：${$("allergy").value.trim() || "なし"}`);
+    lines.push(`ご出席人数：${1 + comps.length}名`);
+    comps.forEach((c, i) => {
+      const kind = c.kind === "お子様" && c.age ? `お子様・${c.age}` : c.kind;
+      lines.push(`ご同伴者${i + 1}：${c.name}（${kind}）`);
+      lines.push(`　アレルギー等：${c.allergy || "なし"}`);
+    });
+  }
+  const msg = $("msg").value.trim();
+  if (msg) lines.push(`メッセージ：${msg}`);
+  location.href = "https://line.me/R/share?text=" + encodeURIComponent(lines.join("\n"));
 });
 
 // fade-in
